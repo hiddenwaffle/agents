@@ -1,6 +1,6 @@
 ---
 name: grimoire
-description: Create or edit Markdown written primarily for people, such as READMEs, guides, reports, or user-facing notes, or answer Grimoire rendering questions. For mixed audiences, use the primary intended audience, not the filename. Skip Markdown written primarily for agents, including instruction and skill files (AGENTS.md, CLAUDE.md, copilot-instructions.md, SKILL.md), agent handoffs, backlogs, and later-session working notes. Do not use merely to read, search, summarize, review content, or follow instructions in Markdown files. Skip plan-mode plans, auto-memory notes, scratch files, and code-only work.
+description: Rules for writing Markdown that people will read, such as READMEs, guides, reports, or notes, and for questions about how Markdown renders in Grimoire. Use when about to create or change such a file. Not for agent instruction or skill files.
 ---
 
 # Writing Markdown for Grimoire

@@ -1,0 +1,1 @@
+This repository's `AGENTS.md` is the user's global instruction file, already loaded through `~/.claude/CLAUDE.md`. This file exists so Claude Code does not load it a second time; edit `AGENTS.md`, not this file.

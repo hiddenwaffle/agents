@@ -8,7 +8,12 @@ Personal instructions maintained in one place, with a modular version for local 
 | --- | --- | --- |
 | [AGENTS.md](AGENTS.md) | Main instructions and pointers to task-specific guidance | Yes |
 | [Grimoire skill](skills/grimoire/SKILL.md) | Formatting rules for Markdown written primarily for people, shared by local and chat versions | Yes |
-| [Codex guide](guides/codex.md) | Guidance used by the local version when relevant | Yes |
+| [Ruby skill](skills/ruby/SKILL.md) | Ruby idioms and linter use, loaded on demand by local agents writing Ruby | Yes |
+| [CLAUDE.md](CLAUDE.md) | Keeps Claude Code from loading `AGENTS.md` twice when working in this repository | Rarely |
+| [Codex guide](guides/codex.md) | Handing work to Codex or other models, read on demand by local agents | Yes |
+| [Browser testing guide](guides/browser_testing.md) | Browser testing notes, read on demand by local agents | Yes |
+| [Writing code guide](guides/writing_code.md) | Rules against overengineering, read on demand when writing or changing code | Yes |
+| [Outside the project guide](guides/outside_project.md) | Exceptions for reading or writing outside the project, read on demand | Yes |
 | `generate_claude_ai.py` | Selects chat sections and embeds the Grimoire rules | When generation or section selection needs to change |
 | [chat_AGENTS.md](chat_AGENTS.md) | Generated instructions for the claude.ai Account textbox | No; regenerate it |
 
@@ -42,7 +47,7 @@ python3 /absolute/path/to/agents/generate_claude_ai.py
 
 ## Update the rules
 
-1. Edit `AGENTS.md` for general preferences or local-agent rules, `skills/grimoire/SKILL.md` for Grimoire rules, or `guides/codex.md` for Codex guidance.
+1. Edit `AGENTS.md` for general preferences or local-agent rules, `skills/grimoire/SKILL.md` for Grimoire rules, or a file in `guides/` for on-demand guidance.
 2. If you add, remove, or rename a level-two heading (`##`) in `AGENTS.md`, update `SECTION_POLICY` in `generate_claude_ai.py`. Set its value to `True` to include that section in chat, or `False` to omit it.
 3. When refactoring these instructions or their export, update the date in the top heading of `AGENTS.md` to the current date (`YYYY-MM-DD`). Update any existing header dates in other affected source files too. The generator copies the date into `chat_AGENTS.md`; do not edit the generated date separately.
 4. Run the generator and review `chat_AGENTS.md`, including that its header date matches `AGENTS.md`.
@@ -60,7 +65,7 @@ These instructions cover routine maintenance of the layouts documented below wit
 | Add, rename, or remove a main-file section | Edit the source and update matching `SECTION_POLICY` entries | Regenerate after deliberately choosing inclusion |
 | Edit Grimoire rules | Edit `skills/grimoire/SKILL.md`; all installed skill-directory links see it | Regenerate and paste the updated export |
 | Add, edit, or remove resources inside an existing skill directory | Directory links expose the changed contents; update references in `SKILL.md` | Grimoire's Markdown body is embedded, but separate resources are not |
-| Edit `guides/codex.md` | Existing guide link sees the edit | No effect; this guide is excluded |
+| Edit a file in `guides/` | The guide folder link sees the edit | No effect; guides are excluded |
 | Add another skill or guide | Follow the lifecycle steps below | No automatic inclusion; decide explicitly whether to extend the generator |
 | Rename or move a source file or skill directory | Replace affected links and update all instruction references | Update generator input paths if affected, then regenerate |
 | Edit the generator | Local instruction links are unaffected | Generate, review the diff, and check freshness |
@@ -84,7 +89,7 @@ The generator reads exactly two input files: the main instructions and the Grimo
 
 The export keeps conversation preferences, fictional-story rules, file and document preferences, em dash rules, verification by behaviour, and inline-math emphasis rules. It appends the Grimoire skill body, including its audience restrictions, removing its YAML metadata and nesting its headings under the main document.
 
-It omits the local loading instructions, filesystem boundaries, host introspection, subagent rules, reply link formatting, browser and process rules, the entire Transparency and confirmation section, and the Codex guide. The exact selection lives in `SECTION_POLICY`.
+It omits the local loading instructions, filesystem boundaries, host introspection, subagent rules, reply link formatting, browser and process rules, the entire Transparency and confirmation section, the Ruby skill, and the guides. The exact selection lives in `SECTION_POLICY`.
 
 The embedded Grimoire text takes context in chat, but the export can be pasted as one block without installing a separate skill.
 
@@ -104,14 +109,14 @@ Run the shared supporting-file setup, followed by only the client sections you n
 | Codex | `~/.codex/AGENTS.md` | `~/.agents/skills/grimoire` |
 | GitHub Copilot CLI | `~/.copilot/copilot-instructions.md` | `~/.agents/skills/grimoire` |
 
-All three read the guide on demand at `~/.agents/guides/codex.md`. This guide is a text file and does not require Codex to be installed. `~/.agents/guides/` is this repository's convention, not an automatic guide discovery feature of the clients. The main file tells the agent to read it when needed; it does not use `@` imports.
+All three read the guides on demand from `~/.agents/guides/`, a link to this repository's `guides/` folder, so a new guide needs no new link. The guides are text files, and the Codex guide does not require Codex to be installed. `~/.agents/guides/` is this repository's convention, not an automatic guide discovery feature of the clients. The main file tells the agent to read a guide when needed; it does not use `@` imports.
 
 ### Prepare existing destinations
 
 Before each `ln -s` command, inspect the destination. Leave an existing link alone if it already points to the intended source. For a link that needs replacing, use `unlink` on the link itself, without a trailing slash. For a regular file or directory, move it to a unique backup name first. This example uses the shared guide path; substitute the destination being prepared:
 
 ```bash
-destination="$HOME/.agents/guides/codex.md"
+destination="$HOME/.agents/guides"
 ls -ld "$destination"
 ```
 
@@ -142,9 +147,10 @@ Every local installation uses the same supporting paths under `~/.agents/`. This
 After preparing the destinations, run this once:
 
 ```bash
-mkdir -p "$HOME/.agents/guides" "$HOME/.agents/skills"
-ln -s "$agent_source/guides/codex.md" "$HOME/.agents/guides/codex.md"
+mkdir -p "$HOME/.agents" "$HOME/.agents/skills"
+ln -s "$agent_source/guides" "$HOME/.agents/guides"
 ln -s "$agent_source/skills/grimoire" "$HOME/.agents/skills/grimoire"
+ln -s "$agent_source/skills/ruby" "$HOME/.agents/skills/ruby"
 ```
 
 ### Claude Code CLI
@@ -155,9 +161,18 @@ Install the shared supporting files above, then link the main instructions and t
 mkdir -p "$HOME/.claude/skills"
 ln -s "$agent_source/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 ln -s "$agent_source/skills/grimoire" "$HOME/.claude/skills/grimoire"
+ln -s "$agent_source/skills/ruby" "$HOME/.claude/skills/ruby"
 ```
 
-The maintained source can be named `AGENTS.md` while the global file Claude opens is named `CLAUDE.md`. Claude Code supports symlinked skill folders. After source edits, start a fresh session and check `/context` for the global memory file and `/skills` for `grimoire`. Create or edit a Markdown document primarily for people using `/grimoire`, then try the automatic-selection cases below without naming the skill. See the [memory documentation](https://code.claude.com/docs/en/memory) and [skills documentation](https://code.claude.com/docs/en/skills).
+Optionally, to let Claude Code read Playwright's browser cache in every project without its own permission prompt, merge this read-only rule into the `permissions.allow` list in `~/.claude/settings.json`. On Linux, use `~/.cache/ms-playwright/**` instead. This repository does not manage that file, so apply the rule on each machine.
+
+```json
+"Read(~/Library/Caches/ms-playwright/**)"
+```
+
+The maintained source can be named `AGENTS.md` while the global file Claude opens is named `CLAUDE.md`. Claude Code supports symlinked skill folders and notices skill changes while running. If a skill does not appear, run `/reload-skills`. After editing the instructions, start a fresh session and check `/context all` for the global memory file, since plain `/context` collapses that list in fullscreen mode. Check `/skills` for `grimoire` and `ruby`. Create or edit a Markdown document primarily for people using `/grimoire`, then try the automatic-selection cases below without naming the skill. On Claude Code v2.1.283 or later, `/doctor prompt-audit` checks the instruction files for outdated or conflicting content and changes nothing until you ask.
+
+Cowork sessions on the desktop skip a `~/.claude/CLAUDE.md` that is a symlink, and Cowork and cloud sessions do not read `~/.claude/skills/`, so this setup covers the CLI. This repository has its own one-line `CLAUDE.md`, which stops Claude Code from loading this repository's `AGENTS.md` a second time as project instructions when you work here. See the [memory documentation](https://code.claude.com/docs/en/memory) and [skills documentation](https://code.claude.com/docs/en/skills).
 
 ### Codex
 
@@ -168,7 +183,7 @@ mkdir -p "$HOME/.codex"
 ln -s "$agent_source/AGENTS.md" "$HOME/.codex/AGENTS.md"
 ```
 
-Codex reads global instructions from `~/.codex/AGENTS.md` and supports symlinked personal skills under `~/.agents/skills/`. If `CODEX_HOME` is set, use that directory for the main instruction link. A nonempty `AGENTS.override.md` there takes precedence over `AGENTS.md`; review an existing override before expecting the shared file to load. See the [instruction documentation](https://learn.chatgpt.com/docs/agent-configuration/agents-md) and [skill documentation](https://learn.chatgpt.com/docs/build-skills).
+Codex reads global instructions from `~/.codex/AGENTS.md` and supports symlinked personal skills under `~/.agents/skills/`. If `CODEX_HOME` is set, use that directory for the main instruction link. A nonempty `AGENTS.override.md` there takes precedence over `AGENTS.md`; review an existing override before expecting the shared file to load. Codex stops adding instruction files once their combined size reaches `project_doc_max_bytes`, 32 KiB by default, so keep `AGENTS.md` well under that. In this repository Codex reads it both as the global file and as the project file, so the second copy may be cut off, which loses nothing. See the [instruction documentation](https://learn.chatgpt.com/docs/agent-configuration/agents-md) and [skill documentation](https://learn.chatgpt.com/docs/build-skills).
 
 After editing sources, start a fresh Codex session, ask it to list the instruction sources it loaded, and confirm the global file is included. Ask it to use `$grimoire` to create or edit a Markdown document primarily for people, then try the automatic-selection cases below without naming the skill. Codex detects skill changes automatically; restart if a change does not appear.
 
@@ -187,7 +202,7 @@ After updating sources, start a fresh Copilot session and use `/instructions` to
 
 ### GitHub Copilot in editors and on GitHub
 
-The CLI setup above does not configure every Copilot interface. For repository instructions in an editor or on GitHub, adapt the shared rules into that repository's `.github/copilot-instructions.md`. Copy `skills/grimoire/` to `.github/skills/grimoire/` and `guides/codex.md` to `.github/agent_guides/codex.md`. In the copied main instructions, replace the two on-demand paths with `.github/skills/grimoire/SKILL.md` and `.github/agent_guides/codex.md`, explicitly resolved from that repository's root. Remove the home-directory expansion sentence from that copy. The named-file exceptions continue to refer to those same instructions. These are repository paths, so they work for remote checkouts as well as local ones.
+The CLI setup above does not configure every Copilot interface. For repository instructions in an editor or on GitHub, adapt the shared rules into that repository's `.github/copilot-instructions.md`. Copy `skills/grimoire/` and `skills/ruby/` into `.github/skills/`, and the files in `guides/` into `.github/agent_guides/`. In the copied main instructions, replace each on-demand path with the matching `.github/skills/<name>/SKILL.md` or `.github/agent_guides/<name>.md` path, explicitly resolved from that repository's root. Remove the home-directory expansion sentence from that copy. The named-file exceptions continue to refer to those same instructions. These are repository paths, so they work for remote checkouts as well as local ones.
 
 Use real, versioned files for GitHub-hosted agents; home-directory symlinks cannot provide files to a remote checkout. Refresh these copies when the shared sources change. Some clients also read repository `AGENTS.md`; check GitHub's [support matrix](https://docs.github.com/en/copilot/reference/custom-instructions-support) before choosing a format, and [skill instructions](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills) for supported skill locations. Test loading and a representative task in the actual interface you use.
 
@@ -195,13 +210,15 @@ Use real, versioned files for GitHub-hosted agents; home-directory symlinks cann
 
 If an earlier installation put supporting files under `~/.claude/`, create the shared `~/.agents/` links above before starting a session with the updated main instructions. Keep any already-correct `~/.agents/skills/grimoire` link. Main instruction links that already point to this checkout need no replacement.
 
+An earlier installation linked the single file `~/.agents/guides/codex.md` inside a real `~/.agents/guides/` folder. If that folder holds nothing but that link to this repository, unlink the file, remove the empty folder with `rmdir`, and create the folder link above. If the folder holds anything else, leave it and link each guide file into it instead.
+
 The old `~/.claude/guides/codex.md` link is no longer used by this repository's instructions. Remove it only after inspecting it and confirming it is the old link to this repository, not a separate file. Keep `~/.claude/skills/grimoire` when Claude Code is used, since that is still its skill discovery path. Do not remove configuration directories, backups, or other clients' files as part of this migration.
 
 ### Move or replace the source directory
 
 1. Put the full repository in its new permanent location.
 2. Open a shell at the new repository root and set `agent_source="$(pwd -P)"` again.
-3. Inspect each installed link, unlink it without a trailing slash, and recreate it using the applicable commands above. Include the shared guide and skill links.
+3. Inspect each installed link, unlink it without a trailing slash, and recreate it using the applicable commands above. Include the shared guide folder and skill links.
 4. Keep the shared `~/.agents/` destinations. Moving the checkout or changing usernames requires no edits to `AGENTS.md` or the chat export.
 5. Start fresh agent sessions and verify loading and behaviour again.
 
@@ -240,15 +257,7 @@ ln -s "$agent_source/skills/$skill_name" "$HOME/.claude/skills/$skill_name"
 
 ### Add a guide
 
-Create `guides/<name>.md` and add its task trigger and `~/.agents/guides/<name>.md` path to `AGENTS.md`. The named-file exceptions then cover it. Link it into the shared guide directory:
-
-```bash
-guide_name="example"
-mkdir -p "$HOME/.agents/guides"
-ln -s "$agent_source/guides/$guide_name.md" "$HOME/.agents/guides/$guide_name.md"
-```
-
-Prepare an existing destination before linking. All clients sharing the main file can follow that pointer. Guides do not become discoverable skills or enter the chat export automatically.
+Create `guides/<name>.md` and add its task trigger and `~/.agents/guides/<name>.md` path to `AGENTS.md`. The named-file exceptions then cover it. The shared guide folder link already exposes the new file, so a pull is enough on each machine. All clients sharing the main file can follow that pointer. Guides do not become discoverable skills or enter the chat export automatically.
 
 ### Rename or remove a skill or guide
 
