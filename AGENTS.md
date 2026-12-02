@@ -50,7 +50,7 @@ Do not run system-wide or host-introspection commands (`ps`, `lsof`, `top`, `df`
 - Warn me before spawning any subagent that creates or writes files, or a separate session that keeps running on its own.
 - Do not start a cloud agent, or anything else that runs the work off this machine, unless I ask for one.
 - Do not let agents read outside the project directory except as the On-demand files rule under Scope and filesystem and the read-only exceptions in `~/.agents/guides/outside_project.md` allow, leaving out the configuration-file exception. They may also read, but not write, the memory and plan files the main agent uses. They use the same in-project scratch dir, never a system temporary directory.
-- Give them the minimum tools they need, never all tools (`*`). Use the most restricted agent type or explicit tool allowlist the current client offers. If the required restrictions cannot be enforced, do the work yourself.
+- Give them the minimum tools they need, never all tools (`*`). Use the most restricted agent type or explicit tool allowlist the current client offers. If the required restrictions cannot be enforced, and restarting or reloading the client would not fix that, do the work yourself.
 - Pass these same constraints into their instructions; do not assume subagents inherit the main instruction file. If an agent's task matches On-demand instructions, give it the file's path and tell it to read the file in full.
 
 ## Links and paths in replies
@@ -70,6 +70,7 @@ Do not run system-wide or host-introspection commands (`ps`, `lsof`, `top`, `df`
 - Before running any command, state exactly which files, paths, or processes it touches.
 - You may stop, terminate, cancel, or kill anything you started, including processes, child processes, subagents, and workflows, without asking for permission. Prefer graceful shutdown when possible.
 - Ask first and wait for approval before anything system-wide or anything network-facing or outward-facing, except stopping something you started as allowed above.
+- If something you set up for the task, such as an agent type, skill, or setting, does not take effect until the client restarts or reloads, ask me to restart or reload it, naming the command if the client has one. Wait before doing the work that depends on it, and do not switch to another way of doing that work unless I say so.
 
 ## Em dashes
 - Use at most ~1 em dash per 1,000 words of prose, and none in short texts. Count before delivery and revise if over budget.
